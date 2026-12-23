@@ -1,0 +1,1245 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Tách Bill Phở">
+<meta name="theme-color" content="#1B4332">
+<title>Phở Sườn Bò — Tách Bill iPhone (v8)</title>
+<style>
+  :root {
+    --dark-green: #1B4332;
+    --med-green: #2D6A4F;
+    --light-green: #D1E7DD;
+    --navy: #1D3557;
+    --amber: #FEF3C7;
+    --amber-dark: #92400E;
+    --red: #B02A37;
+    --red-bg: #F8D7DA;
+    --bg: #EEF2F6;
+    --card: #FFFFFF;
+    --border: #CBD5E1;
+    --text: #0F172A;
+    --muted: #64748B;
+    --safe-top: env(safe-area-inset-top, 0px);
+    --safe-bottom: env(safe-area-inset-bottom, 0px);
+  }
+  * {
+    box-sizing: border-box;
+    -webkit-tap-highlight-color: transparent;
+    touch-action: manipulation;
+  }
+  html, body {
+    margin: 0;
+    padding: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, Arial, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    overflow-x: hidden;
+  }
+  body {
+    padding-bottom: calc(92px + var(--safe-bottom));
+  }
+
+  /* Sticky Top Header tuned for iPhone */
+  .sticky-top {
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    background: var(--dark-green);
+    color: #fff;
+    padding-top: var(--safe-top);
+    box-shadow: 0 3px 12px rgba(0,0,0,0.22);
+  }
+  .top-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 10px 12px 6px;
+    gap: 8px;
+  }
+  .brand {
+    font-size: 15px;
+    font-weight: 800;
+    line-height: 1.2;
+  }
+  .brand small {
+    display: block;
+    font-size: 10.5px;
+    font-weight: 400;
+    color: #D8F3DC;
+  }
+  .btn-reset {
+    background: #EF4444;
+    color: #fff;
+    border: none;
+    border-radius: 10px;
+    padding: 8px 12px;
+    font-size: 12.5px;
+    font-weight: 700;
+    cursor: pointer;
+    flex-shrink: 0;
+  }
+  .btn-reset:active { transform: scale(0.95); }
+
+  .bill-strip {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    padding: 4px 12px 10px;
+  }
+  .bill-box, .remain-box {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    border-radius: 10px;
+    padding: 6px 10px;
+    min-height: 50px;
+  }
+  .bill-box {
+    background: #fff;
+    color: var(--text);
+    border: 2px solid #93C5FD;
+    cursor: pointer;
+  }
+  .bill-box .lbl, .remain-box .lbl {
+    font-size: 9.5px;
+    font-weight: 800;
+    letter-spacing: 0.2px;
+    opacity: 0.85;
+  }
+  .bill-box .lbl { color: var(--muted); }
+  .bill-box .val {
+    font-size: 18px;
+    font-weight: 900;
+    color: var(--navy);
+    margin-top: 1px;
+  }
+  .remain-box {
+    background: var(--amber);
+    color: var(--amber-dark);
+    border: 2px solid #F59E0B;
+  }
+  .remain-box.ok {
+    background: var(--light-green);
+    color: var(--dark-green);
+    border-color: #16A34A;
+  }
+  .remain-box.over {
+    background: var(--red-bg);
+    color: var(--red);
+    border-color: var(--red);
+  }
+  .remain-box .val {
+    font-size: 18px;
+    font-weight: 900;
+    margin-top: 1px;
+  }
+
+  .container {
+    max-width: 960px;
+    margin: 10px auto;
+    padding: 0 10px;
+  }
+
+  /* Guest horizontal swipe row for iPhone */
+  .section-hint {
+    font-size: 12px;
+    font-weight: 800;
+    color: var(--navy);
+    margin: 4px 0 6px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .guest-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 6px;
+    margin-bottom: 10px;
+  }
+  @media (min-width: 720px) {
+    .guest-grid { grid-template-columns: repeat(8, 1fr); }
+  }
+  .guest-btn {
+    background: #fff;
+    border: 2px solid var(--border);
+    border-radius: 12px;
+    padding: 7px 4px;
+    text-align: center;
+    cursor: pointer;
+    box-shadow: 0 1px 2px rgba(0,0,0,0.04);
+  }
+  .guest-btn:active { transform: scale(0.96); }
+  .guest-btn.has-items { border-color: #16A34A; background: #ECFDF5; }
+  .guest-btn.active {
+    background: var(--navy);
+    border-color: var(--navy);
+    color: #fff;
+    box-shadow: 0 3px 8px rgba(29,53,87,0.28);
+  }
+  .guest-btn .g-label { font-size: 12px; font-weight: 800; display: block; }
+  .guest-btn .g-sub { font-size: 10.5px; font-weight: 700; color: var(--med-green); margin-top: 1px; display: block; }
+  .guest-btn.active .g-sub { color: #93C5FD; }
+  .guest-btn .g-pay { display: block; font-size: 9.5px; font-weight: 800; color: #B45309; min-height: 12px; margin-top: 1px; }
+  .guest-btn.active .g-pay { color: #FDE68A; }
+
+  .match-hint {
+    display: none;
+    background: #EFF6FF;
+    border: 1.5px solid #93C5FD;
+    color: #1E3A8A;
+    padding: 8px 10px;
+    border-radius: 10px;
+    font-size: 12px;
+    font-weight: 700;
+    margin-bottom: 10px;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .match-hint.show { display: flex; }
+
+  /* Active guest panel */
+  .guest-panel {
+    background: #fff;
+    border-radius: 14px;
+    border: 2px solid var(--navy);
+    padding: 10px;
+    box-shadow: 0 4px 14px rgba(0,0,0,0.07);
+  }
+  .panel-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding-bottom: 8px;
+    margin-bottom: 8px;
+    border-bottom: 2px dashed var(--border);
+  }
+  .panel-title { font-size: 15.5px; font-weight: 800; color: var(--navy); }
+  .panel-summary { display: flex; align-items: center; gap: 6px; }
+  .panel-total {
+    font-size: 16px;
+    font-weight: 900;
+    color: var(--dark-green);
+    background: var(--light-green);
+    padding: 5px 10px;
+    border-radius: 9px;
+  }
+  .btn-clear-guest {
+    background: #F1F5F9;
+    border: 1px solid var(--border);
+    color: var(--red);
+    font-size: 11.5px;
+    font-weight: 700;
+    padding: 6px 8px;
+    border-radius: 8px;
+    cursor: pointer;
+  }
+
+  .chip-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+    margin-bottom: 8px;
+    padding: 7px 9px;
+    background: #F8FAFC;
+    border: 1px dashed var(--border);
+    border-radius: 10px;
+    min-height: 36px;
+  }
+  .chip-bar-empty { font-size: 11.5px; color: var(--muted); font-style: italic; }
+  .item-chip {
+    background: #DCFCE7;
+    border: 1px solid #16A34A;
+    color: #14532D;
+    border-radius: 99px;
+    padding: 4px 9px;
+    font-size: 11.5px;
+    font-weight: 800;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+  }
+  .item-chip span.x { color: var(--red); font-size: 13px; margin-left: 2px; }
+
+  /* Payment Bar */
+  .pay-bar {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 6px;
+    margin-bottom: 8px;
+  }
+  .pay-btn {
+    border: 2px solid var(--border);
+    background: #fff;
+    color: var(--text);
+    border-radius: 10px;
+    padding: 10px 6px;
+    font-size: 13px;
+    font-weight: 800;
+    cursor: pointer;
+    text-align: center;
+  }
+  .pay-btn.active-cash { background: #1B4332; border-color: #1B4332; color: #fff; }
+  .pay-btn.active-card { background: #1D3557; border-color: #1D3557; color: #fff; }
+  .pay-btn.active-ck   { background: #6D28D9; border-color: #6D28D9; color: #fff; }
+
+  /* Smart Cash Received & Change Panel */
+  .cash-panel {
+    display: none;
+    background: #ECFDF5;
+    border: 2px solid #16A34A;
+    border-radius: 12px;
+    padding: 10px;
+    margin-bottom: 10px;
+  }
+  .cash-panel.show { display: block; }
+  .cash-top {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    margin-bottom: 8px;
+  }
+  .cash-given-btn, .change-pill {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    justify-content: center;
+    border-radius: 10px;
+    padding: 6px 10px;
+    min-height: 50px;
+  }
+  .cash-given-btn {
+    background: #fff;
+    border: 2px solid #15803D;
+    color: var(--navy);
+    cursor: pointer;
+    width: 100%;
+  }
+  .cash-given-btn .sub, .change-pill .sub {
+    font-size: 10px;
+    font-weight: 700;
+    opacity: 0.8;
+  }
+  .cash-given-btn .big, .change-pill .big {
+    font-size: 16px;
+    font-weight: 900;
+  }
+  .change-pill {
+    background: #DCFCE7;
+    color: #14532D;
+    border: 1.5px solid #16A34A;
+  }
+  .change-pill.short {
+    background: var(--red-bg);
+    color: var(--red);
+    border-color: var(--red);
+  }
+  .quick-notes {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .q-btn {
+    background: #fff;
+    border: 1.5px solid #86EFAC;
+    color: #14532D;
+    border-radius: 8px;
+    padding: 7px 10px;
+    font-size: 12px;
+    font-weight: 800;
+    cursor: pointer;
+    flex: 1 0 auto;
+    text-align: center;
+  }
+  .q-btn:active { background: #BBF7D0; }
+  .q-btn.exact { background: #15803D; border-color: #15803D; color: #fff; }
+
+  /* Tabs horizontal scroll on iPhone */
+  .tabs-wrap {
+    display: flex;
+    gap: 6px;
+    overflow-x: auto;
+    padding-bottom: 6px;
+    margin-bottom: 6px;
+    -webkit-overflow-scrolling: touch;
+  }
+  .tabs-wrap::-webkit-scrollbar { display: none; }
+  .tab-btn {
+    border: 2px solid var(--border);
+    background: #fff;
+    color: var(--text);
+    border-radius: 99px;
+    padding: 7px 14px;
+    font-size: 12.5px;
+    font-weight: 800;
+    cursor: pointer;
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+  .tab-btn.active { background: var(--med-green); border-color: var(--med-green); color: #fff; }
+
+  .search-input {
+    width: 100%;
+    border: 2px solid var(--border);
+    border-radius: 99px;
+    padding: 9px 14px;
+    font-size: 16px; /* Prevents iOS auto-zoom on focus! */
+    outline: none;
+    margin-bottom: 10px;
+    background: #fff;
+  }
+
+  /* High-Contrast Distinct Category Colors */
+  .cat-block { margin-bottom: 14px; }
+  .cat-title {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 8px 12px;
+    border-radius: 10px;
+    color: #fff;
+    font-size: 13px;
+    font-weight: 800;
+    margin-bottom: 8px;
+    letter-spacing: 0.2px;
+  }
+  .cat-pho     { background: #1B4332; }
+  .cat-topping { background: #D97706; }
+  .cat-drink   { background: #1D4ED8; }
+  .cat-beer    { background: #DC2626; }
+  .cat-other   { background: #7E22CE; }
+
+  .items-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 8px;
+  }
+  @media (min-width: 640px) { .items-grid { grid-template-columns: repeat(2, 1fr); } }
+  @media (min-width: 980px) { .items-grid { grid-template-columns: repeat(3, 1fr); } }
+
+  .item-card {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    border: 2px solid var(--border);
+    border-radius: 12px;
+    padding: 9px 10px;
+  }
+  .card-pho     { background: #F0FDF4; border-color: #86EFAC; }
+  .card-topping { background: #FFFBEB; border-color: #FCD34D; }
+  .card-drink   { background: #EFF6FF; border-color: #93C5FD; }
+  .card-beer    { background: #FEF2F2; border-color: #FCA5A5; }
+  .card-other   { background: #FAF5FF; border-color: #D8B4FE; }
+  .item-card.selected {
+    background: #DCFCE7 !important;
+    border-color: #15803D !important;
+    box-shadow: 0 3px 8px rgba(21,128,61,0.22);
+  }
+  .item-left { display: flex; align-items: center; gap: 8px; min-width: 0; }
+  .item-code {
+    color: #fff;
+    font-size: 11px;
+    font-weight: 900;
+    padding: 5px 6px;
+    border-radius: 7px;
+    min-width: 34px;
+    text-align: center;
+    flex-shrink: 0;
+  }
+  .code-pho     { background: #1B4332; }
+  .code-topping { background: #B45309; }
+  .code-drink   { background: #1D4ED8; }
+  .code-beer    { background: #DC2626; }
+  .code-other   { background: #7E22CE; }
+
+  .item-name { font-size: 14px; font-weight: 800; line-height: 1.2; color: #0F172A; }
+  .item-sub { font-size: 11px; color: #475569; margin-top: 2px; }
+  .item-price { font-weight: 900; font-size: 13px; color: #0F172A; }
+  .card-beer .item-price { color: #B91C1C; }
+
+  .stepper {
+    display: flex;
+    align-items: center;
+    background: #fff;
+    border: 2px solid #94A3B8;
+    border-radius: 9px;
+    overflow: hidden;
+    height: 44px;
+    flex-shrink: 0;
+  }
+  .item-card.selected .stepper { border-color: #15803D; background: #BBF7D0; }
+  .step-btn {
+    width: 38px;
+    height: 100%;
+    border: none;
+    background: transparent;
+    font-size: 17px;
+    font-weight: 900;
+    color: var(--navy);
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .step-btn:active { background: rgba(0,0,0,0.12); }
+  .step-val { min-width: 24px; text-align: center; font-size: 15px; font-weight: 900; color: var(--muted); }
+  .item-card.selected .step-val { color: #14532D; }
+
+  /* Summary Card */
+  .summary-card {
+    background: #fff;
+    border-radius: 14px;
+    border: 1.5px solid var(--border);
+    padding: 12px;
+    margin-top: 12px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+  }
+  .summary-title {
+    font-size: 14.5px;
+    font-weight: 800;
+    color: var(--dark-green);
+    margin-bottom: 10px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .summary-actions {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .receipt-input {
+    border: 1.5px solid var(--border);
+    border-radius: 8px;
+    padding: 8px 10px;
+    font-size: 16px; /* Prevents iOS zoom */
+    flex: 1;
+    min-width: 140px;
+  }
+  .btn-copy {
+    background: var(--navy);
+    color: #fff;
+    border: none;
+    border-radius: 8px;
+    padding: 9px 14px;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .summary-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 12.5px;
+  }
+  .summary-table th, .summary-table td {
+    border: 1px solid var(--border);
+    padding: 7px 8px;
+    text-align: left;
+  }
+  .summary-table th { background: #E2E8F0; color: var(--navy); font-weight: 800; }
+  .summary-table td.num, .summary-table th.num { text-align: right; }
+  .badge-cash { background: #D1E7DD; color: #1B4332; padding: 3px 7px; border-radius: 99px; font-weight: 700; font-size: 10.5px; }
+  .badge-card { background: #DBEAFE; color: #1D3557; padding: 3px 7px; border-radius: 99px; font-weight: 700; font-size: 10.5px; }
+  .badge-ck   { background: #EDE9FE; color: #5B21B6; padding: 3px 7px; border-radius: 99px; font-weight: 700; font-size: 10.5px; }
+  .badge-none { background: #F1F5F9; color: #64748B; padding: 3px 7px; border-radius: 99px; font-weight: 700; font-size: 10.5px; }
+  .pay-totals {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 8px;
+    margin-top: 10px;
+  }
+  .pay-box {
+    border-radius: 10px;
+    padding: 9px 10px;
+    border: 1.5px solid var(--border);
+    background: #F8FAFC;
+  }
+  .pay-box strong { display: block; font-size: 11px; color: var(--muted); }
+  .pay-box span { font-size: 16px; font-weight: 800; color: var(--navy); }
+
+  /* Floating Bottom Bar on iPhone */
+  .bottom-dock {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 45;
+    background: rgba(255,255,255,0.96);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    border-top: 1.5px solid var(--border);
+    padding: 8px 12px calc(8px + var(--safe-bottom));
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    box-shadow: 0 -4px 12px rgba(0,0,0,0.08);
+  }
+  .dock-info .lbl { font-size: 11px; color: var(--muted); font-weight: 700; }
+  .dock-info .val { font-size: 18px; font-weight: 900; color: var(--dark-green); }
+  .dock-btn {
+    background: var(--navy);
+    color: #fff;
+    border: none;
+    border-radius: 10px;
+    padding: 11px 16px;
+    font-size: 13.5px;
+    font-weight: 800;
+    cursor: pointer;
+  }
+
+  /* Numpad Modal */
+  .modal-backdrop {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(15, 23, 42, 0.58);
+    z-index: 100;
+    align-items: flex-end;
+    justify-content: center;
+    padding: 0;
+  }
+  @media (min-width: 600px) {
+    .modal-backdrop { align-items: center; padding: 16px; }
+  }
+  .modal-backdrop.open { display: flex; }
+  .numpad {
+    background: #fff;
+    border-radius: 20px 20px 0 0;
+    width: 100%;
+    max-width: 400px;
+    padding: 16px 16px calc(18px + var(--safe-bottom));
+    box-shadow: 0 -10px 30px rgba(0,0,0,0.25);
+  }
+  @media (min-width: 600px) {
+    .numpad { border-radius: 16px; padding-bottom: 16px; }
+  }
+  .numpad-title { font-size: 13px; font-weight: 800; color: var(--muted); margin-bottom: 6px; text-align: center; }
+  .numpad-display {
+    background: #F1F5F9;
+    border: 2px solid var(--navy);
+    border-radius: 12px;
+    padding: 12px 14px;
+    font-size: 28px;
+    font-weight: 900;
+    text-align: right;
+    color: var(--navy);
+    margin-bottom: 12px;
+    min-height: 56px;
+  }
+  .numpad-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  .np-btn {
+    height: 56px;
+    border: 1px solid #CBD5E1;
+    background: #F8FAFC;
+    border-radius: 12px;
+    font-size: 22px;
+    font-weight: 800;
+    color: var(--text);
+    cursor: pointer;
+  }
+  .np-btn:active { background: #CBD5E1; transform: scale(0.97); }
+  .np-btn.zero3 { font-size: 18px; color: var(--navy); background: #E0F2FE; }
+  .np-btn.del { font-size: 18px; color: var(--red); background: var(--red-bg); }
+  .np-actions { display: grid; grid-template-columns: 1fr 2fr; gap: 8px; margin-top: 10px; }
+  .np-clear { height: 50px; border: none; border-radius: 12px; background: #E2E8F0; font-weight: 800; font-size: 15px; color: var(--text); cursor: pointer; }
+  .np-done { height: 50px; border: none; border-radius: 12px; background: var(--dark-green); font-weight: 800; font-size: 17px; color: #fff; cursor: pointer; }
+</style>
+</head>
+<body>
+
+<div class="sticky-top">
+  <div class="top-bar">
+    <div class="brand">
+      PHỞ SƯỜN BÒ — TÁCH BILL (v8)
+      <small>VAT 8% món ăn/nước/quẩy | VAT 10% Bia (B1)</small>
+    </div>
+    <button class="btn-reset" onclick="resetAll()">Bàn mới</button>
+  </div>
+  <div class="bill-strip">
+    <div class="bill-box" onclick="openNumpad('bill')">
+      <div class="lbl">TỔNG BILL (CHẠM NHẬP)</div>
+      <div class="val" id="billDisplay">0</div>
+    </div>
+    <div class="remain-box" id="remainBox">
+      <div class="lbl" id="remainLbl">CÒN LẠI CẦN TÁCH</div>
+      <div class="val" id="remainDisplay">0</div>
+    </div>
+  </div>
+</div>
+
+<div class="container">
+  <div class="section-hint">
+    <span>1. CHỌN KHÁCH ĐỂ TÁCH MÓN:</span>
+    <span id="splitSumText">Đã tách: 0đ</span>
+  </div>
+  <div class="guest-grid" id="guestGrid"></div>
+
+  <div class="match-hint" id="matchHint"></div>
+
+  <div class="guest-panel">
+    <div class="panel-header">
+      <div class="panel-title" id="activeGuestTitle">Khách 1</div>
+      <div class="panel-summary">
+        <div class="panel-total" id="activeGuestTotal">0đ</div>
+        <button class="btn-clear-guest" onclick="clearActiveGuest()">Xóa khách</button>
+      </div>
+    </div>
+
+    <div class="chip-bar" id="chipBar"></div>
+
+    <div class="pay-bar">
+      <button class="pay-btn" id="btnCash" onclick="setPayment('Cash')">💵 Tiền mặt</button>
+      <button class="pay-btn" id="btnCard" onclick="setPayment('Card')">💳 Cà thẻ</button>
+      <button class="pay-btn" id="btnCK"   onclick="setPayment('CK')">🏦 CK</button>
+    </div>
+
+    <div class="cash-panel" id="cashPanel">
+      <div class="cash-top">
+        <button class="cash-given-btn" onclick="openNumpad('cash')">
+          <span class="sub">Tiền khách nhận (chạm)</span>
+          <span class="big" id="cashGivenVal">0đ</span>
+        </button>
+        <div class="change-pill" id="changePill">
+          <span class="sub" id="changeSub">Thối lại</span>
+          <span class="big" id="changeBig">0đ</span>
+        </div>
+      </div>
+      <div class="quick-notes">
+        <button class="q-btn exact" onclick="setCashExact()">Đủ tiền</button>
+        <button class="q-btn" onclick="addCashNote(50000)">+50k</button>
+        <button class="q-btn" onclick="addCashNote(100000)">+100k</button>
+        <button class="q-btn" onclick="addCashNote(200000)">+200k</button>
+        <button class="q-btn" onclick="addCashNote(500000)">+500k</button>
+        <button class="q-btn" onclick="clearCashGiven()" style="color:#B02A37;border-color:#FCA5A5;">Xóa</button>
+      </div>
+    </div>
+
+    <div class="tabs-wrap" id="catTabs"></div>
+    <input type="text" class="search-input" id="searchInput" placeholder="🔍 Tìm mã hoặc tên món..." oninput="renderMenuSections()">
+
+    <div id="menuSections"></div>
+  </div>
+
+  <!-- Bottom Payment Summary Table -->
+  <div class="summary-card" id="summarySection">
+    <div class="summary-title">
+      <span>2. TỔNG HỢP ĐỐI SOÁT (KHÁCH 1 → 8)</span>
+      <div class="summary-actions">
+        <input type="text" class="receipt-input" id="receiptNo" placeholder="Số hóa đơn / bàn...">
+        <button class="btn-copy" onclick="copySummary()">📋 Copy</button>
+      </div>
+    </div>
+    <div style="overflow-x:auto;">
+      <table class="summary-table">
+        <thead>
+          <tr>
+            <th>Khách</th>
+            <th>Món</th>
+            <th class="num">Tiền TT</th>
+            <th>Hình thức</th>
+            <th class="num">Nhận / Thối</th>
+          </tr>
+        </thead>
+        <tbody id="summaryBody"></tbody>
+      </table>
+    </div>
+    <div class="pay-totals">
+      <div class="pay-box"><strong>💵 Tiền mặt</strong><span id="sumCash">0đ</span></div>
+      <div class="pay-box"><strong>💳 Cà thẻ</strong><span id="sumCard">0đ</span></div>
+      <div class="pay-box"><strong>🏦 CK</strong><span id="sumCK">0đ</span></div>
+      <div class="pay-box"><strong>Chưa chọn HT</strong><span id="sumNone">0đ</span></div>
+    </div>
+  </div>
+</div>
+
+<!-- Sticky Bottom Dock for iPhone -->
+<div class="bottom-dock">
+  <div class="dock-info">
+    <div class="lbl" id="dockLbl">Đang chọn: Khách 1</div>
+    <div class="val" id="dockVal">0đ</div>
+  </div>
+  <button class="dock-btn" onclick="scrollToSummary()">Xem tổng hợp ↓</button>
+</div>
+
+<!-- Numeric Keypad Modal -->
+<div class="modal-backdrop" id="numpadModal">
+  <div class="numpad">
+    <div class="numpad-title" id="numpadTitle">NHẬP TỔNG BILL GỐC (VNĐ)</div>
+    <div class="numpad-display" id="numpadDisplay">0</div>
+    <div class="numpad-grid">
+      <button class="np-btn" onclick="npPress('7')">7</button>
+      <button class="np-btn" onclick="npPress('8')">8</button>
+      <button class="np-btn" onclick="npPress('9')">9</button>
+      <button class="np-btn" onclick="npPress('4')">4</button>
+      <button class="np-btn" onclick="npPress('5')">5</button>
+      <button class="np-btn" onclick="npPress('6')">6</button>
+      <button class="np-btn" onclick="npPress('1')">1</button>
+      <button class="np-btn" onclick="npPress('2')">2</button>
+      <button class="np-btn" onclick="npPress('3')">3</button>
+      <button class="np-btn zero3" onclick="npPress('000')">000</button>
+      <button class="np-btn" onclick="npPress('0')">0</button>
+      <button class="np-btn del" onclick="npDel()">⌫</button>
+    </div>
+    <div class="np-actions">
+      <button class="np-clear" onclick="npClear()">Xóa hết</button>
+      <button class="np-done" onclick="npDone()">XONG</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const RAW_CATEGORIES = [
+  {
+    id: "pho", title: "1. PHỞ / PHO (VAT 8%)", headerClass: "cat-pho", cardClass: "card-pho", codeClass: "code-pho", tab: "Phở",
+    items: [
+      { code: "P1", vi: "Phở Super Sườn Bò", en: "Premium Beef Rib Pho", base: 249000, vat: 0.08 },
+      { code: "P2", vi: "Phở Sốt Vang", en: "Beef Stew Pho", base: 135000, vat: 0.08 },
+      { code: "P3", vi: "Phở Bắp Bò Đặc Biệt", en: "Special Beef Shank Pho", base: 130000, vat: 0.08 },
+      { code: "P4", vi: "Phở Lõi Rùa", en: "Beef Shank Pho", base: 125000, vat: 0.08 },
+      { code: "P5", vi: "Phở Gân Lóc", en: "Beef Tendon Pho", base: 110000, vat: 0.08 },
+      { code: "P6", vi: "Phở Tái Lăn", en: "Stir-Fried Rare Beef Pho", base: 99000, vat: 0.08 },
+      { code: "P7", vi: "Phở Tái", en: "Rare Beef Pho", base: 99000, vat: 0.08 },
+      { code: "P8", vi: "Phở Thập Cẩm (1–3 loại)", en: "Mixed Beef Pho", base: 99000, vat: 0.08 }
+    ]
+  },
+  {
+    id: "topping", title: "2. MÓN GỌI THÊM / TOPPINGS (VAT 8%)", headerClass: "cat-topping", cardClass: "card-topping", codeClass: "code-topping", tab: "Topping",
+    items: [
+      { code: "T1", vi: "Lõi Rùa (thêm)", en: "Beef Shank", base: 90000, vat: 0.08 },
+      { code: "T2", vi: "Super Sườn Bò (thêm)", en: "Premium Beef Rib", base: 80000, vat: 0.08 },
+      { code: "T3", vi: "Gân (thêm)", en: "Beef Tendon", base: 80000, vat: 0.08 },
+      { code: "T4", vi: "Tái (thêm)", en: "Rare Beef", base: 75000, vat: 0.08 },
+      { code: "T5", vi: "Nạm (thêm)", en: "Brisket", base: 75000, vat: 0.08 },
+      { code: "T6", vi: "Gầu (thêm)", en: "Fatty Brisket", base: 75000, vat: 0.08 },
+      { code: "T7", vi: "Bò Viên (thêm)", en: "Beef Meatballs", base: 75000, vat: 0.08 },
+      { code: "T8", vi: "Quẩy", en: "Fried Dough Sticks", base: 15000, vat: 0.08 },
+      { code: "T8A", vi: "Bánh Quẩy 01", en: "Fried Dough Stick (1pc)", base: 9000, vat: 0.08 },
+      { code: "T9", vi: "Bánh Phở Thêm", en: "Extra Pho Noodles", base: 12000, vat: 0.08 },
+      { code: "T10", vi: "Trứng Chần", en: "Poached Egg", base: 10000, vat: 0.08 }
+    ]
+  },
+  {
+    id: "drink", title: "3. GIẢI KHÁT / DRINKS (VAT 8%)", headerClass: "cat-drink", cardClass: "card-drink", codeClass: "code-drink", tab: "Nước & Bia",
+    items: [
+      { code: "N1", vi: "Cà Phê Sữa Đá", en: "Iced Milk Coffee", base: 45000, vat: 0.08 },
+      { code: "N2", vi: "Bạc Xỉu", en: "Milk Coffee (Extra Milk)", base: 45000, vat: 0.08 },
+      { code: "N3", vi: "Nước Cam", en: "Fresh Orange Juice", base: 40000, vat: 0.08 },
+      { code: "N4", vi: "Cà Phê Đá", en: "Iced Black Coffee", base: 39000, vat: 0.08 },
+      { code: "N5", vi: "Nước Dừa", en: "Fresh Coconut Water", base: 35000, vat: 0.08 },
+      { code: "N6", vi: "Soda Chanh Đường", en: "Lime Soda", base: 35000, vat: 0.08 },
+      { code: "N7", vi: "Coca Cola", en: "Coca Cola", base: 30000, vat: 0.08 },
+      { code: "N7Z", vi: "Coca Zero", en: "Coca Zero", base: 30000, vat: 0.08 },
+      { code: "N8", vi: "Nước Suối", en: "Mineral Water", base: 15000, vat: 0.08 },
+      { code: "N9", vi: "Trà Đá Special", en: "Vietnamese Iced Tea", base: 6000, vat: 0.08 }
+    ]
+  },
+  {
+    id: "beer", title: "4. ĐỒ UỐNG CÓ CỒN / BEER (VAT 10%)", headerClass: "cat-beer", cardClass: "card-beer", codeClass: "code-beer", tab: "Nước & Bia",
+    items: [
+      { code: "B1", vi: "Bia Saigon Special *", en: "Saigon Special Beer (VAT 10%)", base: 39000, vat: 0.10, isBeer: true }
+    ]
+  },
+  {
+    id: "other", title: "5. BÁNH & PHỤC VỤ KHÁC (VAT 8%)", headerClass: "cat-other", cardClass: "card-other", codeClass: "code-other", tab: "Khác",
+    items: [
+      { code: "K1", vi: "Bánh Cam *", en: "Sesame Ball (10k + VAT 8%)", base: 10000, vat: 0.08 },
+      { code: "K2", vi: "Khăn Lạnh *", en: "Wet Towel (3k + VAT 8%)", base: 3000, vat: 0.08 }
+    ]
+  }
+];
+
+const CATEGORIES = RAW_CATEGORIES.map(cat => ({
+  ...cat,
+  items: cat.items.map(it => ({ ...it, price: Math.round(it.base * (1 + it.vat)) }))
+}));
+const ALL_ITEMS = [];
+CATEGORIES.forEach(cat => cat.items.forEach(it => ALL_ITEMS.push({ ...it, catId: cat.id })));
+
+const NUM_GUESTS = 8;
+let activeGuest = 0;
+let activeTab = "Tất cả";
+let billTotal = 0;
+let npMode = "bill";
+let npBuffer = "";
+const guestQty = Array.from({ length: NUM_GUESTS }, () => ({}));
+const guestPay = Array(NUM_GUESTS).fill("");
+const guestCashGiven = Array(NUM_GUESTS).fill(0);
+
+function fmt(n) { return Number(n || 0).toLocaleString("vi-VN"); }
+
+function getGuestStats(g) {
+  let total = 0, count = 0;
+  const parts = [];
+  ALL_ITEMS.forEach(it => {
+    const q = guestQty[g][it.code] || 0;
+    if (q > 0) {
+      total += q * it.price;
+      count += q;
+      parts.push({ code: it.code, vi: it.vi, q, price: it.price });
+    }
+  });
+  return { total, count, parts, summaryText: parts.map(p => `${p.code}×${p.q}`).join(", ") || "—" };
+}
+
+function renderTabs() {
+  const names = ["Tất cả", "Phở", "Topping", "Nước & Bia", "Khác"];
+  document.getElementById("catTabs").innerHTML = names.map(t =>
+    `<button class="tab-btn ${activeTab === t ? 'active' : ''}" onclick="setTab('${t}')">${t}</button>`
+  ).join("");
+}
+function setTab(t) { activeTab = t; renderTabs(); renderMenuSections(); }
+
+function renderGuestButtons() {
+  const grid = document.getElementById("guestGrid");
+  let html = "";
+  for (let g = 0; g < NUM_GUESTS; g++) {
+    const { total, count } = getGuestStats(g);
+    const pay = guestPay[g];
+    const cls = ["guest-btn"];
+    if (g === activeGuest) cls.push("active");
+    else if (count > 0) cls.push("has-items");
+    const payTag = pay === "Cash" ? "💵 TM" : (pay === "Card" ? "💳 Thẻ" : (pay === "CK" ? "🏦 CK" : ""));
+    html += `
+      <div class="${cls.join(" ")}" onclick="selectGuest(${g})">
+        <span class="g-label">Khách ${g + 1}</span>
+        <span class="g-sub">${fmt(total)}đ</span>
+        <span class="g-pay">${payTag}</span>
+      </div>
+    `;
+  }
+  grid.innerHTML = html;
+}
+
+function renderChips() {
+  const bar = document.getElementById("chipBar");
+  const { parts } = getGuestStats(activeGuest);
+  if (!parts.length) {
+    bar.innerHTML = `<span class="chip-bar-empty">Chưa có món cho Khách ${activeGuest + 1}.</span>`;
+    return;
+  }
+  bar.innerHTML = parts.map(p =>
+    `<button class="item-chip" onclick="changeQty('${p.code}', -1)">
+      ${p.code}×${p.q} <span class="x">−</span>
+    </button>`
+  ).join("");
+}
+
+function renderPayAndCash() {
+  const cur = guestPay[activeGuest];
+  document.getElementById("btnCash").className = "pay-btn" + (cur === "Cash" ? " active-cash" : "");
+  document.getElementById("btnCard").className = "pay-btn" + (cur === "Card" ? " active-card" : "");
+  document.getElementById("btnCK").className   = "pay-btn" + (cur === "CK"   ? " active-ck"   : "");
+
+  const panel = document.getElementById("cashPanel");
+  if (cur === "Cash") {
+    panel.classList.add("show");
+    const given = guestCashGiven[activeGuest] || 0;
+    const { total } = getGuestStats(activeGuest);
+    document.getElementById("cashGivenVal").textContent = fmt(given) + "đ";
+    const pill = document.getElementById("changePill");
+    const sub = document.getElementById("changeSub");
+    const big = document.getElementById("changeBig");
+    pill.classList.remove("short");
+    if (given === 0) {
+      sub.textContent = "Thối lại";
+      big.textContent = "0đ";
+    } else if (given >= total) {
+      sub.textContent = "Thối lại";
+      big.textContent = fmt(given - total) + "đ";
+    } else {
+      pill.classList.add("short");
+      sub.textContent = "Còn thiếu";
+      big.textContent = fmt(total - given) + "đ";
+    }
+  } else {
+    panel.classList.remove("show");
+  }
+}
+
+function setPayment(method) {
+  guestPay[activeGuest] = guestPay[activeGuest] === method ? "" : method;
+  renderPayAndCash();
+  renderGuestButtons();
+  renderSummaryTable();
+}
+
+function setCashExact() {
+  guestCashGiven[activeGuest] = getGuestStats(activeGuest).total;
+  renderPayAndCash();
+  renderSummaryTable();
+}
+function addCashNote(note) {
+  guestCashGiven[activeGuest] = (guestCashGiven[activeGuest] || 0) + note;
+  renderPayAndCash();
+  renderSummaryTable();
+}
+function clearCashGiven() {
+  guestCashGiven[activeGuest] = 0;
+  renderPayAndCash();
+  renderSummaryTable();
+}
+
+function renderMenuSections() {
+  const qText = (document.getElementById("searchInput").value || "").trim().toLowerCase();
+  const wrap = document.getElementById("menuSections");
+  const blocks = CATEGORIES.filter(cat => activeTab === "Tất cả" || cat.tab === activeTab).map(cat => {
+    const filtered = cat.items.filter(it =>
+      !qText || it.code.toLowerCase().includes(qText) || it.vi.toLowerCase().includes(qText) || it.en.toLowerCase().includes(qText)
+    );
+    if (!filtered.length) return "";
+    return `
+      <div class="cat-block">
+        <div class="cat-title ${cat.headerClass}">
+          <span>${cat.title}</span>
+          <span>${filtered.length} món</span>
+        </div>
+        <div class="items-grid">
+          ${filtered.map(it => {
+            const q = guestQty[activeGuest][it.code] || 0;
+            const cardCls = ["item-card", cat.cardClass];
+            if (q > 0) cardCls.push("selected");
+            return `
+              <div class="${cardCls.join(" ")}" id="card_${it.code}">
+                <div class="item-left">
+                  <div class="item-code ${cat.codeClass}">${it.code}</div>
+                  <div>
+                    <div class="item-name">${it.vi}</div>
+                    <div class="item-sub">${it.en} • <span class="item-price">${fmt(it.price)}đ</span></div>
+                  </div>
+                </div>
+                <div class="stepper">
+                  <button class="step-btn" onclick="changeQty('${it.code}', -1)">−</button>
+                  <div class="step-val" id="qv_${it.code}">${q}</div>
+                  <button class="step-btn" onclick="changeQty('${it.code}', 1)">+</button>
+                </div>
+              </div>
+            `;
+          }).join("")}
+        </div>
+      </div>
+    `;
+  }).join("");
+  wrap.innerHTML = blocks || `<div style="text-align:center;color:#64748B;padding:20px;">Không tìm thấy món phù hợp.</div>`;
+}
+
+function renderSummaryTable() {
+  let cashSum = 0, cardSum = 0, ckSum = 0, noneSum = 0;
+  let rows = "";
+  for (let g = 0; g < NUM_GUESTS; g++) {
+    const { total, summaryText } = getGuestStats(g);
+    const pay = guestPay[g];
+    const given = guestCashGiven[g] || 0;
+    if (pay === "Cash") cashSum += total;
+    else if (pay === "Card") cardSum += total;
+    else if (pay === "CK") ckSum += total;
+    else noneSum += total;
+
+    const badge = pay === "Cash"
+      ? '<span class="badge-cash">💵 TM</span>'
+      : (pay === "Card" ? '<span class="badge-card">💳 Thẻ</span>'
+      : (pay === "CK" ? '<span class="badge-ck">🏦 CK</span>' : '<span class="badge-none">—</span>'));
+
+    let cashInfo = "—";
+    if (pay === "Cash" && total > 0) {
+      if (given === 0) cashInfo = "Chưa nhập";
+      else if (given >= total) cashInfo = `${fmt(given)} / ${fmt(given - total)}`;
+      else cashInfo = `Thiếu ${fmt(total - given)}`;
+    }
+
+    rows += `
+      <tr onclick="selectGuest(${g})" style="cursor:pointer;">
+        <td><strong>K${g + 1}</strong></td>
+        <td>${summaryText}</td>
+        <td class="num"><strong>${fmt(total)}đ</strong></td>
+        <td>${badge}</td>
+        <td class="num">${cashInfo}</td>
+      </tr>
+    `;
+  }
+  document.getElementById("summaryBody").innerHTML = rows;
+  document.getElementById("sumCash").textContent = fmt(cashSum) + "đ";
+  document.getElementById("sumCard").textContent = fmt(cardSum) + "đ";
+  document.getElementById("sumCK").textContent   = fmt(ckSum) + "đ";
+  document.getElementById("sumNone").textContent = fmt(noneSum) + "đ";
+}
+
+function selectGuest(g) {
+  activeGuest = g;
+  document.getElementById("activeGuestTitle").textContent = `Khách ${g + 1}`;
+  renderGuestButtons();
+  renderChips();
+  renderPayAndCash();
+  renderMenuSections();
+  recalcTotals();
+}
+
+function changeQty(code, delta) {
+  const cur = guestQty[activeGuest][code] || 0;
+  const next = Math.max(0, Math.min(5, cur + delta));
+  guestQty[activeGuest][code] = next;
+
+  const qv = document.getElementById(`qv_${code}`);
+  const card = document.getElementById(`card_${code}`);
+  if (qv) qv.textContent = next;
+  if (card) card.classList.toggle("selected", next > 0);
+
+  renderGuestButtons();
+  renderChips();
+  renderPayAndCash();
+  renderSummaryTable();
+  recalcTotals();
+}
+
+function clearActiveGuest() {
+  guestQty[activeGuest] = {};
+  guestCashGiven[activeGuest] = 0;
+  renderGuestButtons();
+  renderChips();
+  renderPayAndCash();
+  renderMenuSections();
+  renderSummaryTable();
+  recalcTotals();
+}
+
+function recalcTotals() {
+  let splitSum = 0;
+  for (let g = 0; g < NUM_GUESTS; g++) splitSum += getGuestStats(g).total;
+  const activeStats = getGuestStats(activeGuest);
+  document.getElementById("activeGuestTotal").textContent = fmt(activeStats.total) + "đ";
+  document.getElementById("splitSumText").textContent = `Đã tách: ${fmt(splitSum)}đ`;
+  document.getElementById("billDisplay").textContent = fmt(billTotal);
+
+  document.getElementById("dockLbl").textContent = `Khách ${activeGuest + 1} (${activeStats.count} món)`;
+  document.getElementById("dockVal").textContent = fmt(activeStats.total) + "đ";
+
+  const remain = billTotal - splitSum;
+  const box = document.getElementById("remainBox");
+  const lbl = document.getElementById("remainLbl");
+  const disp = document.getElementById("remainDisplay");
+
+  box.classList.remove("ok", "over");
+  if (billTotal === 0) {
+    lbl.textContent = "CÒN LẠI CẦN TÁCH";
+    disp.textContent = fmt(remain);
+  } else if (remain === 0) {
+    box.classList.add("ok");
+    lbl.textContent = "✓ ĐÃ ĐỦ (KHỚP BILL)";
+    disp.textContent = "0";
+  } else if (remain > 0) {
+    lbl.textContent = "CÒN THIẾU";
+    disp.textContent = fmt(remain);
+  } else {
+    box.classList.add("over");
+    lbl.textContent = "⚠ DƯ TIỀN";
+    disp.textContent = fmt(remain);
+  }
+
+  const hint = document.getElementById("matchHint");
+  if (billTotal > 0 && remain > 0) {
+    const match = ALL_ITEMS.find(it => it.price === remain);
+    if (match) {
+      hint.innerHTML = `<span>💡 Còn lại <strong>${fmt(remain)}đ</strong> khớp 1× <strong>${match.code} (${match.vi})</strong></span>
+        <button class="btn-reset" style="background:#1D3557;padding:6px 10px;" onclick="changeQty('${match.code}', 1)">+ Thêm K${activeGuest + 1}</button>`;
+      hint.classList.add("show");
+      return;
+    }
+  }
+  hint.classList.remove("show");
+}
+
+function resetAll() {
+  billTotal = 0;
+  document.getElementById("receiptNo").value = "";
+  for (let g = 0; g < NUM_GUESTS; g++) {
+    guestQty[g] = {};
+    guestPay[g] = "";
+    guestCashGiven[g] = 0;
+  }
+  activeGuest = 0;
+  document.getElementById("activeGuestTitle").textContent = "Khách 1";
+  renderGuestButtons();
+  renderChips();
+  renderPayAndCash();
+  renderMenuSections();
+  renderSummaryTable();
+  recalcTotals();
+}
+
+function scrollToSummary() {
+  document.getElementById("summarySection").scrollIntoView({ behavior: "smooth" });
+}
+
+function copySummary() {
+  const rec = document.getElementById("receiptNo").value.trim() || "(chưa ghi)";
+  const lines = [`TÁCH BILL PHỞ SƯỜN BÒ — HĐ/Bàn: ${rec}`, `Tổng bill gốc: ${fmt(billTotal)}đ`];
+  let cashSum = 0, cardSum = 0, ckSum = 0;
+  for (let g = 0; g < NUM_GUESTS; g++) {
+    const { total, summaryText } = getGuestStats(g);
+    if (total === 0) continue;
+    const pay = guestPay[g] || "Chưa chọn";
+    if (pay === "Cash") cashSum += total;
+    if (pay === "Card") cardSum += total;
+    if (pay === "CK") ckSum += total;
+    const given = guestCashGiven[g] || 0;
+    const extra = (pay === "Cash" && given > 0) ? ` | Nhận ${fmt(given)}, Thối ${fmt(Math.max(0, given - total))}` : "";
+    lines.push(`- Khách ${g + 1}: ${fmt(total)}đ [${pay}]${extra} (${summaryText})`);
+  }
+  lines.push(`Tổng Tiền mặt: ${fmt(cashSum)}đ | Cà thẻ: ${fmt(cardSum)}đ | CK: ${fmt(ckSum)}đ`);
+  const txt = lines.join("\n");
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(txt).then(() => alert("Đã copy tóm tắt bill!"));
+  } else {
+    prompt("Copy nội dung bên dưới:", txt);
+  }
+}
+
+function openNumpad(mode) {
+  npMode = mode;
+  document.getElementById("numpadTitle").textContent =
+    mode === "bill" ? "NHẬP TỔNG BILL GỐC (VNĐ)" : `TIỀN KHÁCH ${activeGuest + 1} ĐƯA (VNĐ)`;
+  const curVal = mode === "bill" ? billTotal : (guestCashGiven[activeGuest] || 0);
+  npBuffer = curVal > 0 ? String(curVal) : "";
+  updateNumpadDisplay();
+  document.getElementById("numpadModal").classList.add("open");
+}
+function updateNumpadDisplay() {
+  document.getElementById("numpadDisplay").textContent = fmt(parseInt(npBuffer || "0", 10));
+}
+function npPress(ch) {
+  if (npBuffer.length >= 10) return;
+  if (npBuffer === "0") npBuffer = "";
+  npBuffer += ch;
+  updateNumpadDisplay();
+}
+function npDel() { npBuffer = npBuffer.slice(0, -1); updateNumpadDisplay(); }
+function npClear() { npBuffer = ""; updateNumpadDisplay(); }
+function npDone() {
+  const val = parseInt(npBuffer || "0", 10);
+  if (npMode === "bill") billTotal = val;
+  else guestCashGiven[activeGuest] = val;
+  document.getElementById("numpadModal").classList.remove("open");
+  renderPayAndCash();
+  renderSummaryTable();
+  recalcTotals();
+}
+
+renderTabs();
+renderGuestButtons();
+renderChips();
+renderPayAndCash();
+renderMenuSections();
+renderSummaryTable();
+recalcTotals();
+</script>
+</body>
+</html>
